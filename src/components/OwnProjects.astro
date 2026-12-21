@@ -1,0 +1,27 @@
+---
+import type { Locale } from '../data/works';
+import { ui } from '../data/site';
+import { projects } from '../data/projects';
+import OwnProject from './OwnProject.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = ui[locale];
+const [lead, ...rest] = projects;
+---
+<section class="section section--tint" id="own" aria-labelledby="own-h">
+  <div class="wrap">
+    <div class="split">
+      <h2 id="own-h">{t.own.heading}</h2>
+      <div class="prose">{t.own.body.map((p) => <p>{p}</p>)}</div>
+    </div>
+    <div class="own-lead">
+      <OwnProject project={lead} locale={locale} variant="lead" />
+    </div>
+    <ul class="own-grid">
+      {rest.map((p) => (
+        <li><OwnProject project={p} locale={locale} variant="tile" /></li>
+      ))}
+    </ul>
+  </div>
+</section>

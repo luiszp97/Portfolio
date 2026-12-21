@@ -1,0 +1,51 @@
+---
+import { Image } from 'astro:assets';
+import type { Locale } from '../data/works';
+import type { Project } from '../data/projects';
+import { ui } from '../data/site';
+
+interface Props {
+  project: Project;
+  locale: Locale;
+  /** The lead project gets a full-width plate; the rest are tiles in a grid. */
+  variant: 'lead' | 'tile';
+}
+const { project: p, locale, variant } = Astro.props;
+const t = ui[locale];
+
+const found = import.meta.glob<{ default: ImageMetadata }>('../assets/projects/**/*.{png,jpg,jpeg,webp}', { eager: true });
+const shots = p.shots.flatMap((s) => {
+  const meta = found[`../assets/projects/${p.slug}/${s.file}`]?.default;
+  return meta ? [{ meta, alt: s.alt[locale] }] : [];
+});
+// Screens are saved at 2x. Desktop windows show at their real logical size; phones at a fixed width.
+const logicalWidth = (m: ImageMetadata) => (p.frame === 'phone' ? 360 : Math.round(m.width / 2));
+---
+<article class={`own own--${variant} own--${p.frame}`}>
+  {shots.length > 0 && (
+    <div class="own__stage" role="group" aria-label={`${t.own.shotsLabel}: ${p.title}`} style={`--n: ${shots.length}`}>
+      {shots.map((s, i) => (
+        <Image
+          class="own__shot"
+          src={s.meta}
+          alt={s.alt}
+          width={logicalWidth(s.meta)}
+          densities={[1, 2]}
+          loading={variant === 'lead' && i === 0 ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      ))}
+    </div>
+  )}
+  <div class="own__body">
+    <p class="own__meta">{p.year} · {p.kind[locale]}</p>
+    <h3 class="own__title">{p.title}</h3>
+    <p class="own__lede">{p.lede[locale]}</p>
+    <ul class="own__points">
+      {p.points[locale].map((point) => <li>{point}</li>)}
+    </ul>
+    <dl class="facts facts--short own__stack">
+      <div><dt>{t.labelFields.stack}</dt><dd>{p.stack}</dd></div>
+    </dl>
+  </div>
+</article>

@@ -1,0 +1,29 @@
+---
+import type { Work, Locale } from '../data/works';
+interface Props {
+  work: Work;
+  locale: Locale;
+  href?: string;
+  /** First frames above the fold load eagerly. */
+  eager?: boolean;
+}
+const { work, locale, href, eager = false } = Astro.props;
+const media = work.media[locale];
+const alt = media.alt;
+const hasVideo = Boolean(media.mp4 || media.webm);
+const Tag = href ? 'a' : 'div';
+// Duplicate of the title link next to it: out of the tab order but not hidden, so the video's description names it.
+const linkProps = href ? { href, tabindex: -1 } : {};
+---
+<Tag class="frame" style={`view-transition-name: work-${work.slug}${work.ratio ? `; --ratio: ${work.ratio}` : ''}`} {...linkProps}>
+  <div class="frame__view">
+    {hasVideo ? (
+      <video muted loop playsinline preload={eager ? 'auto' : 'metadata'} poster={media.poster} aria-label={alt} data-wall-video>
+        {media.mp4 && <source src={media.mp4} type="video/mp4" />}
+        {media.webm && <source src={media.webm} type="video/webm" />}
+      </video>
+    ) : (
+      <img src={media.poster} alt={alt} width="1600" height="1000" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    )}
+  </div>
+</Tag>

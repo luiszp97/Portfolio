@@ -1,0 +1,99 @@
+---
+import type { Locale } from '../data/works';
+import { getWork, featured } from '../data/works';
+import { pathFor, ui } from '../data/site';
+import Base from '../layouts/Base.astro';
+import Frame from './Frame.astro';
+import Arrow from './Arrow.astro';
+import Inline from './Inline.astro';
+
+interface Props { locale: Locale; slug: string }
+const { locale, slug } = Astro.props;
+const t = ui[locale];
+const work = getWork(slug);
+const index = featured.indexOf(slug as (typeof featured)[number]);
+const next = getWork(featured[(index + 1) % featured.length]);
+---
+<Base locale={locale} path={`work/${slug}/`} title={work.title[locale]} description={work.lede[locale]}>
+  <article class="case">
+    <header class="case-head wrap">
+      <a class="back-link" href={`${pathFor(locale)}#work`}><Arrow dir="left" />{t.back}</a>
+      <h1 class="case-title">{work.title[locale]}</h1>
+      <p class="lede">{work.lede[locale]}</p>
+    </header>
+
+    <div class="wrap case-media">
+      <Frame work={work} locale={locale} eager />
+    </div>
+
+    <div class="wrap case-body">
+      <aside class="case-facts" aria-label={t.factsLabel}>
+        <dl class="facts">
+          <div><dt>{t.labelFields.period}</dt><dd>{work.year}</dd></div>
+          <div><dt>{t.labelFields.stack}</dt><dd>{work.medium[locale]}</dd></div>
+          <div><dt>{t.labelFields.role}</dt><dd>{work.role[locale]}</dd></div>
+        </dl>
+      </aside>
+
+      <div class="case-sections">
+        {work.sections[locale].map((s) => (
+          <section class="case-section">
+            <h2>{s.heading}</h2>
+            {s.paragraphs?.map((p) => <p><Inline text={p} /></p>)}
+            {s.items && <ul>{s.items.map((i) => <li><Inline text={i} /></li>)}</ul>}
+            {s.loops && work.loops && (
+              <div class="loops">
+                {work.loops.map((l) => (
+                  <figure class="loop">
+                    <div class="frame" style={work.ratio ? `--ratio: ${work.ratio}` : undefined}>
+                      <div class="frame__view">
+                        <video muted loop playsinline preload="metadata" poster={l.media[locale].poster} aria-label={l.media[locale].alt} data-wall-video>
+                          {l.media[locale].mp4 && <source src={l.media[locale].mp4} type="video/mp4" />}
+                          {l.media[locale].webm && <source src={l.media[locale].webm} type="video/webm" />}
+                        </video>
+                      </div>
+                    </div>
+                    <figcaption>
+                      <h3 class="loop__title">{l.title[locale]}</h3>
+                      <p class="loop__caption">{l.caption[locale]}</p>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
+            {s.points && (
+              <ol class="points">
+                {s.points.map((pt) => (
+                  <li>
+                    <h3>{pt.title}</h3>
+                    <p><Inline text={pt.body} /></p>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {s.scope && (
+              <dl class="scope">
+                {s.scope.map((row) => (
+                  <div>
+                    <dt>{row.area}</dt>
+                    <dd>
+                      <p><Inline text={row.did} /></p>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </section>
+        ))}
+      </div>
+    </div>
+
+    <nav class="wrap case-nav" aria-label={t.next}>
+      <a href={`${pathFor(locale)}#work`}><Arrow dir="left" />{t.back}</a>
+      <a class="case-nav__next" href={pathFor(locale, `work/${next.slug}/`)}>
+        <small>{t.next}</small>
+        <span>{next.title[locale]}<Arrow /></span>
+      </a>
+    </nav>
+  </article>
+</Base>

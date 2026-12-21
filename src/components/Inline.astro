@@ -1,0 +1,7 @@
+---
+// Renders `code` spans inside plain strings (the content files use backticks).
+interface Props { text: string }
+const { text } = Astro.props;
+const parts = text.split(/(`[^`]+`)/g).filter(Boolean);
+---
+{parts.map((p) => (p.startsWith('`') ? <code>{p.slice(1, -1)}</code> : p))}

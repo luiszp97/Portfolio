@@ -1,0 +1,114 @@
+---
+import '../styles/global.css';
+import type { Locale } from '../data/works';
+import { meta, ui, pathFor, otherLocale } from '../data/site';
+import Masthead from '../components/Masthead.astro';
+import Footer from '../components/Footer.astro';
+interface Props {
+  locale: Locale;
+  /** Path without locale prefix ("" for home). */
+  path?: string;
+  title?: string;
+  description?: string;
+}
+const { locale, path = '', title, description } = Astro.props;
+const t = ui[locale];
+const m = meta[locale];
+const pageTitle = title ? `${title} — Luis Zambrano` : m.title;
+const pageDescription = description ?? m.description;
+const site = Astro.site ?? new URL('https://example.com');
+const canonical = new URL(pathFor(locale, path), site).href;
+const alt = new URL(pathFor(otherLocale(locale), path), site).href;
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      /* Apply a saved choice before first paint. With none saved the page is light. */
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+      } catch (e) {}
+    </script>
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f7f3eb" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={locale} href={canonical} />
+    <link rel="alternate" hreflang={otherLocale(locale)} href={alt} />
+    <link rel="alternate" hreflang="x-default" href={new URL(pathFor('en', path), site).href} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'es_ES'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/tanker-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <Masthead locale={locale} path={path} />
+    <main id="main"><slot /></main>
+    <Footer locale={locale} />
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var btn = document.querySelector('[data-theme-toggle]');
+        var meta = document.querySelector('meta[name="theme-color"]');
+        function isDark() {
+          return root.getAttribute('data-theme') === 'dark';
+        }
+        function paint() {
+          var dark = isDark();
+          if (meta) meta.setAttribute('content', dark ? '#0d1116' : '#f7f3eb');
+          /* The bulb is lit in light mode. */
+          if (btn) btn.setAttribute('aria-checked', dark ? 'false' : 'true');
+        }
+        if (btn) {
+          btn.parentNode.hidden = false;
+          btn.addEventListener('click', function () {
+            var next = isDark() ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try { localStorage.setItem('theme', next); } catch (e) {}
+            paint();
+          });
+        }
+        paint();
+      })();
+    </script>
+    <script is:inline>
+      (function () {
+        var vids = Array.prototype.slice.call(document.querySelectorAll('video[data-wall-video]'));
+        var toggle = document.querySelector('[data-motion-toggle]');
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var paused = reduce;
+        function label() {
+          if (!toggle) return;
+          toggle.textContent = paused ? toggle.getAttribute('data-label-play') : toggle.getAttribute('data-label-pause');
+          toggle.setAttribute('aria-pressed', paused ? 'true' : 'false');
+        }
+        if (reduce) vids.forEach(function (v) { v.controls = true; });
+        var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            var v = e.target;
+            if (e.isIntersecting && !paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+            else v.pause();
+          });
+        }, { threshold: 0.4 }) : null;
+        vids.forEach(function (v) { if (io) io.observe(v); });
+        if (toggle) toggle.addEventListener('click', function () {
+          paused = !paused;
+          vids.forEach(function (v) {
+            if (paused) v.pause();
+            else { var r = v.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }
+          });
+          label();
+        });
+        label();
+      })();
+    </script>
+  </body>
+</html>

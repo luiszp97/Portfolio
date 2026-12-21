@@ -1,0 +1,12 @@
+import { chromium } from './pw.mjs';
+const BLOCK = /googletagmanager|google-analytics|facebook\.net|tiktok|licdn|linkedin|doubleclick|vercel-scripts/;
+const browser = await chromium.launch({ channel: 'chrome', headless: false });
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+if (!process.env.NOBLOCK) await ctx.route(BLOCK, (r) => r.abort());
+const page = await ctx.newPage();
+page.on('console', (m) => { if (m.type() === 'error') console.log('console.error:', m.text().slice(0, 160)); });
+await page.goto('http://localhost:3000/signature/doc-signature', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(12000);
+console.log('URL', page.url());
+await page.screenshot({ path: new URL('../../raw-video/dbg.png', import.meta.url).pathname });
+await browser.close();

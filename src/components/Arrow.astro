@@ -1,0 +1,9 @@
+---
+// One arrow, one stroke weight, used by every link that moves somewhere.
+interface Props { dir?: 'right' | 'left' | 'down' | 'out' }
+const { dir = 'right' } = Astro.props;
+const rotate = { right: 0, down: 90, left: 180, out: -45 }[dir];
+---
+<svg class="arrow" viewBox="0 0 20 20" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style={`transform: rotate(${rotate}deg)`}>
+  <path d="M3.5 10h12M11 4.5 16.5 10 11 15.5" />
+</svg>

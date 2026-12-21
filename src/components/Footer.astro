@@ -1,0 +1,9 @@
+---
+import type { Locale } from '../data/works';
+import { ui } from '../data/site';
+interface Props { locale: Locale }
+const t = ui[Astro.props.locale];
+---
+<footer class="footer">
+  <span>{t.footer.rights}</span>
+</footer>

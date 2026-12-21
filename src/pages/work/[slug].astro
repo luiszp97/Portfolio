@@ -1,0 +1,9 @@
+---
+import CasePage from '../../components/CasePage.astro';
+import { works } from '../../data/works';
+export function getStaticPaths() {
+  return works.map((w) => ({ params: { slug: w.slug } }));
+}
+const { slug } = Astro.params;
+---
+<CasePage locale="en" slug={slug!} />

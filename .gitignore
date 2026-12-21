@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.playwright-cli/
+raw-video/
+
+# Local design notes and per-tool agent folders: not part of the site
+PRODUCT.md
+.agent/
+.agents/
+.claude/
+.cursor/
+.gemini/
+.impeccable/

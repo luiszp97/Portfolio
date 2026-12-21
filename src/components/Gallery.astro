@@ -1,0 +1,129 @@
+---
+// One project's screens in a row you swipe or step through, with a full-page view on demand.
+// Works without scripts: the row scrolls and each screen links to its full image.
+import { Image, getImage } from 'astro:assets';
+import type { Locale } from '../data/works';
+import { ui } from '../data/site';
+import Arrow from './Arrow.astro';
+
+interface Item { src: ImageMetadata; alt: string; caption: string }
+interface Props { id: string; title: string; items: Item[]; locale: Locale }
+const { id, title, items, locale } = Astro.props;
+const t = ui[locale].gallery;
+// The row shows a cropped preview; the full view needs the whole page at a readable width.
+const full = await Promise.all(items.map((item) => getImage({ src: item.src, width: 1600, format: 'webp' })));
+---
+<div class="gallery" data-gallery data-title={title} data-of={t.counter}>
+  <ul class="gallery__track" data-track tabindex="0" aria-label={`${t.label} ${title}`}>
+    {items.map((item, i) => (
+      <li class="gallery__slide">
+        <figure>
+          <div class="shot gallery__shot" data-open>
+            <Image src={item.src} alt={item.alt} width={640} densities={[1, 2]} loading="lazy" decoding="async" />
+          </div>
+          <figcaption>
+            <span>{item.caption}</span>
+            <a class="gallery__full" href={full[i].src} data-full data-caption={item.caption} data-alt={item.alt} target="_blank" rel="noopener">
+              {t.open}<Arrow />
+            </a>
+          </figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+  <div class="gallery__bar" data-bar hidden>
+    <p class="gallery__count"><span data-count>1</span> {t.counter} {items.length}</p>
+    <div class="gallery__nav">
+      <button type="button" class="gallery__btn" data-prev aria-label={t.prev}><Arrow dir="left" /></button>
+      <button type="button" class="gallery__btn" data-next aria-label={t.next}><Arrow /></button>
+    </div>
+  </div>
+  <dialog class="lightbox" aria-labelledby={`lb-${id}`}>
+    <div class="lightbox__bar">
+      <p class="lightbox__caption" id={`lb-${id}`} data-lb-caption></p>
+      <button type="button" class="lightbox__close" data-lb-close>{t.close}</button>
+    </div>
+    <div class="lightbox__scroll" data-lb-scroll></div>
+  </dialog>
+</div>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const slides = Array.from(track.children) as HTMLElement[];
+    const bar = root.querySelector<HTMLElement>('[data-bar]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const dialog = root.querySelector<HTMLDialogElement>('dialog')!;
+    const lbCaption = dialog.querySelector<HTMLElement>('[data-lb-caption]')!;
+    const lbScroll = dialog.querySelector<HTMLElement>('[data-lb-scroll]')!;
+
+    // ---- Stepping through the row
+    const step = () => (slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth);
+    let index = 0;
+    function sync() {
+      const atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+      index = atEnd ? slides.length - 1 : Math.min(slides.length - 1, Math.round(track.scrollLeft / step()));
+      count.textContent = String(index + 1);
+      slides.forEach((slide, i) => slide.toggleAttribute('data-active', i === index));
+      prev.disabled = index === 0;
+      next.disabled = index === slides.length - 1;
+    }
+    function go(i: number) {
+      track.scrollTo({ left: Math.max(0, Math.min(slides.length - 1, i)) * step(), behavior: reduce.matches ? 'auto' : 'smooth' });
+    }
+    if (slides.length > 1) {
+      bar.hidden = false;
+      root.dataset.multi = '';
+      let frame = 0;
+      track.addEventListener('scroll', () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(sync);
+      }, { passive: true });
+      window.addEventListener('resize', sync);
+      prev.addEventListener('click', () => go(index - 1));
+      next.addEventListener('click', () => go(index + 1));
+      sync();
+    }
+    root.dataset.ready = '';
+
+    // ---- Full-page view
+    function open(link: HTMLAnchorElement) {
+      // The full-size image exists only while the view is open, so nothing loads until asked for.
+      const img = document.createElement('img');
+      img.src = link.href;
+      img.alt = link.dataset.alt ?? '';
+      lbScroll.replaceChildren(img);
+      lbScroll.scrollTop = 0;
+      lbCaption.textContent = `${root.dataset.title} · ${link.dataset.caption}`;
+      dialog.showModal();
+    }
+    root.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      const link = target.closest<HTMLAnchorElement>('a[data-full]');
+      if (link) {
+        e.preventDefault();
+        open(link);
+        return;
+      }
+      const shot = target.closest('[data-open]');
+      if (!shot) return;
+      // A screen at the edge of the row: bring it into view first, open it on the next click.
+      const at = slides.indexOf(shot.closest('.gallery__slide') as HTMLElement);
+      if (slides.length > 1 && at !== index) {
+        go(at);
+        return;
+      }
+      const fromShot = shot.closest('figure')?.querySelector<HTMLAnchorElement>('a[data-full]');
+      if (fromShot) open(fromShot);
+    });
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.querySelector('[data-lb-close]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => lbScroll.replaceChildren());
+  });
+</script>

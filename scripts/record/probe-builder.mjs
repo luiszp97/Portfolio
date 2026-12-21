@@ -1,0 +1,16 @@
+import { chromium } from './pw.mjs';
+import { raw } from './mocks.mjs';
+import { installBuilderMocks } from './builder-mocks.mjs';
+const [, , path, name] = process.argv;
+const b = await chromium.launch({ channel: 'chrome' });
+const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+const writes = [], unknown = [], all = [];
+await installBuilderMocks(ctx, { writes, unknown, specific: async (route, u, req) => { all.push(`${req.method()} ${u.hostname}${u.pathname}${u.search.slice(0,60)}`); return false; } });
+const page = await ctx.newPage();
+page.on('pageerror', (e) => console.log('pageerror:', e.message.slice(0, 200)));
+page.on('console', (m) => { if (m.type() === 'error') console.log('console.error:', m.text().slice(0, 160)); });
+await page.goto('http://localhost:5173' + path, { waitUntil: 'networkidle' });
+await page.waitForTimeout(3000);
+await page.screenshot({ path: raw(`probe-${name}.png`) });
+console.log('requests', [...new Set(all)], '\nunknown', [...new Set(unknown)], '\nwrites', writes);
+await b.close();

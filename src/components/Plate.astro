@@ -1,0 +1,24 @@
+---
+import type { Work, Locale } from '../data/works';
+import { pathFor, ui } from '../data/site';
+import Frame from './Frame.astro';
+import Arrow from './Arrow.astro';
+interface Props { work: Work; locale: Locale; eager?: boolean }
+const { work, locale, eager = false } = Astro.props;
+const t = ui[locale];
+const href = pathFor(locale, `work/${work.slug}/`);
+---
+<article class={`plate plate--${work.slug}`}>
+  <div class="plate__media">
+    <Frame work={work} locale={locale} href={href} eager={eager} />
+  </div>
+  <div class="plate__body">
+    <p class="plate__meta">{work.year} · {work.mediumShort[locale]}</p>
+    <h3 class="plate__title"><a href={href}>{work.title[locale]}</a></h3>
+    <p class="plate__lede">{work.lede[locale]}</p>
+    <dl class="facts facts--short">
+      <div><dt>{t.labelFields.role}</dt><dd>{work.roleShort[locale]}</dd></div>
+    </dl>
+    <a class="btn" href={href}>{t.readCase}<Arrow /><span class="sr-only"> — {work.title[locale]}</span></a>
+  </div>
+</article>
