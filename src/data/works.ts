@@ -115,17 +115,17 @@ export const works: Work[] = [
     },
     title: { en: 'Proposal builder', es: 'Constructor de propuestas' },
     medium: {
-      en: 'React 18, Vite, TypeScript, Zustand, Editor.js, reveal.js, jsPDF',
-      es: 'React 18, Vite, TypeScript, Zustand, Editor.js, reveal.js, jsPDF',
+      en: 'React 18, Vite, TypeScript, Zustand, Editor.js, reveal.js, jsPDF; NestJS and Puppeteer in the API',
+      es: 'React 18, Vite, TypeScript, Zustand, Editor.js, reveal.js, jsPDF; NestJS y Puppeteer en la API',
     },
-    mediumShort: { en: 'React, Zustand, Editor.js', es: 'React, Zustand, Editor.js' },
+    mediumShort: { en: 'React, Zustand, Editor.js, NestJS', es: 'React, Zustand, Editor.js, NestJS' },
     role: {
-      en: 'Creation and layout of the whole builder front end: the block editor, the priced products table, drafts with undo, the public preview, the PDF and slide exports, and the embed that hosts it inside the app.',
-      es: 'Creación y maquetación de todo el front end del constructor: el editor de bloques, la tabla de productos con precios, los borradores con deshacer, la vista previa pública, las exportaciones a PDF y a presentación, y el embed que lo aloja dentro de la aplicación.',
+      en: 'Creation and layout of the whole builder front end: the block editor, the priced products table, drafts with undo, the public preview, the PDF and slide exports, and the embed that hosts it inside the app. In the API, the styles, margins and sheet sizes of the server’s PDF and the languages of the AI blocks.',
+      es: 'Creación y maquetación de todo el front end del constructor: el editor de bloques, la tabla de productos con precios, los borradores con deshacer, la vista previa pública, las exportaciones a PDF y a presentación, y el embed que lo aloja dentro de la aplicación. En la API, los estilos, márgenes y tamaños de hoja del PDF del servidor y los idiomas de los bloques con IA.',
     },
     roleShort: {
-      en: 'Creation and layout of the whole front end: block editor, pricing, preview and export.',
-      es: 'Creación y maquetación de todo el front end: editor de bloques, precios, vista previa y exportación.',
+      en: 'Creation and layout of the whole front end: block editor, pricing, preview and export. In the API, PDF layout and block languages.',
+      es: 'Creación y maquetación de todo el front end: editor de bloques, precios, vista previa y exportación. En la API, formato del PDF e idiomas de los bloques.',
     },
     lede: {
       en: 'A block editor for commercial proposals, with undo, local drafts, a priced product table and PDF export.',
@@ -189,17 +189,17 @@ export const works: Work[] = [
     },
     title: { en: 'AI email builder', es: 'Constructor de emails con IA' },
     medium: {
-      en: 'React 18, TypeScript, Shadow DOM, DOMPurify, Socket.IO',
-      es: 'React 18, TypeScript, Shadow DOM, DOMPurify, Socket.IO',
+      en: 'React 18, TypeScript, Shadow DOM, DOMPurify, Socket.IO; NestJS, MongoDB (Typegoose) and sharp in the API',
+      es: 'React 18, TypeScript, Shadow DOM, DOMPurify, Socket.IO; NestJS, MongoDB (Typegoose) y sharp en la API',
     },
-    mediumShort: { en: 'React, TypeScript, Shadow DOM', es: 'React, TypeScript, Shadow DOM' },
+    mediumShort: { en: 'React, TypeScript, Shadow DOM, NestJS', es: 'React, TypeScript, Shadow DOM, NestJS' },
     role: {
-      en: 'Creation and layout of the whole builder and of its integration in the campaign wizard: the section canvas rendered in a Shadow DOM, in-place editing, the AI assistant bar, phone and tablet previews and the email-safe export.',
-      es: 'Creación y maquetación de todo el builder y de su integración en el asistente de campañas: el lienzo de secciones renderizado en un Shadow DOM, la edición en el sitio, la barra del asistente con IA, las vistas previas de móvil y tableta y la exportación segura para email.',
+      en: 'Creation and layout of the whole builder and of its integration in the campaign wizard: the section canvas rendered in a Shadow DOM, in-place editing, the AI assistant bar, phone and tablet previews and the email-safe export. In the API, the generation of animated GIFs and the card grids with spacing and column width check.',
+      es: 'Creación y maquetación de todo el builder y de su integración en el asistente de campañas: el lienzo de secciones renderizado en un Shadow DOM, la edición en el sitio, la barra del asistente con IA, las vistas previas de móvil y tableta y la exportación segura para email. En la API, la generación de GIF animados y las rejillas de tarjetas con separación y la comprobación del ancho de las columnas.',
     },
     roleShort: {
-      en: 'Creation and layout of the builder: Shadow DOM canvas, AI chat, previews and export.',
-      es: 'Creación y maquetación del builder: lienzo en Shadow DOM, chat con IA, vistas previas y exportación.',
+      en: 'Creation and layout of the builder: Shadow DOM canvas, AI chat, previews and export. In the API, animated GIF generation.',
+      es: 'Creación y maquetación del builder: lienzo en Shadow DOM, chat con IA, vistas previas y exportación. En la API, generación de GIF animados.',
     },
     lede: {
       en: 'Sections of table-based HTML edited by hand or by chat, rendered in a Shadow DOM and built to survive Outlook.',

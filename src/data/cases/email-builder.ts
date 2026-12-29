@@ -1,5 +1,6 @@
 // Long-form case for the AI email builder. Facts from git history and blame on the builders'
-// repository (HEAD of the owner's branch, not the working tree). Production status: unknown, not claimed.
+// repository (HEAD of the owner's branch, not the working tree). The API rows come from his commits
+// merged on the API's develop branch. Production status: unknown, not claimed.
 import type { L, Section } from '../works';
 
 export const emailBuilderCase: L<Section[]> = {
@@ -13,7 +14,7 @@ export const emailBuilderCase: L<Section[]> = {
     {
       heading: 'What I built',
       paragraphs: [
-        'I built the builder from its first screen on 10 June 2026 to its integration in the campaign wizard in December. The model that writes the emails runs in the back end; the builder is its client and the place where the result is edited.',
+        'I built the builder from its first screen on 10 June 2026 to its integration in the campaign wizard in December. The model that writes the emails runs in the back end; the builder is its client and the place where the result is edited. In that back end, an API in NestJS with MongoDB, I built the generation of animated GIFs.',
       ],
       scope: [
         {
@@ -47,6 +48,14 @@ export const emailBuilderCase: L<Section[]> = {
         {
           area: 'Embed and integration',
           did: 'The builder runs in an iframe inside the main app’s campaign wizard, talking through postMessage with a checked origin. I wrote the contract down in its own document.',
+        },
+        {
+          area: 'API: animated GIFs',
+          did: 'The AI describes an animation as JSON. The server validates it, works out the layout, renders the frames with sharp and hosts the file. I wrote the rendering engine, the service, the MongoDB model and repository, and the tests.',
+        },
+        {
+          area: 'API: grids and columns',
+          did: 'The instructions the AI follows to lay out cards in rows with spacing, and a check that rejects columns too wide for the email and returns the width that fits, so the model corrects itself.',
         },
         {
           area: 'Languages and accessibility',
@@ -111,7 +120,7 @@ export const emailBuilderCase: L<Section[]> = {
     {
       heading: 'Limits',
       paragraphs: [
-        'The rules for email HTML that Outlook and other clients need live in the back end, not here. In December I made three small changes in the back end myself, among them support for animated GIFs. The test count is a static search, about 588 cases; I have not run a coverage report.',
+        'The rules for email HTML that Outlook and other clients need live in the back end, not here. I did not write the generator itself; my part there, from December, is the animated GIFs, the card grids with spacing and the column width check, merged on the development branch. The test count is a static search, about 588 cases; I have not run a coverage report.',
         'I cannot say whether the builder has reached customers; I am describing what the code does. I developed it with the help of Claude Code. The recording runs locally with canned AI answers and a made-up email: no credits are spent and nothing is sent.',
       ],
     },
@@ -126,7 +135,7 @@ export const emailBuilderCase: L<Section[]> = {
     {
       heading: 'Qué construí',
       paragraphs: [
-        'Construí el builder desde su primera pantalla, el 10 de junio de 2026, hasta su integración en el asistente de campañas en diciembre. El modelo que escribe los emails corre en el back; el builder es su cliente y el lugar donde se edita el resultado.',
+        'Construí el builder desde su primera pantalla, el 10 de junio de 2026, hasta su integración en el asistente de campañas en diciembre. El modelo que escribe los emails corre en el back; el builder es su cliente y el lugar donde se edita el resultado. En ese back, una API en NestJS con MongoDB, construí la generación de GIF animados.',
       ],
       scope: [
         {
@@ -160,6 +169,14 @@ export const emailBuilderCase: L<Section[]> = {
         {
           area: 'Embed e integración',
           did: 'El builder corre en un iframe dentro del asistente de campañas de la aplicación principal y habla por postMessage con origen comprobado. Dejé el contrato escrito en su propio documento.',
+        },
+        {
+          area: 'API: GIF animados',
+          did: 'La IA describe una animación en JSON. El servidor la valida, calcula la composición, renderiza los fotogramas con sharp y aloja el fichero. Escribí el motor de render, el servicio, el modelo y el repositorio en MongoDB, y los tests.',
+        },
+        {
+          area: 'API: rejillas y columnas',
+          did: 'Las instrucciones que sigue la IA para colocar tarjetas en filas con espaciado, y una comprobación que rechaza las columnas que no caben en el email y devuelve el ancho que sí cabe, para que el modelo se corrija.',
         },
         {
           area: 'Idiomas y accesibilidad',
@@ -224,7 +241,7 @@ export const emailBuilderCase: L<Section[]> = {
     {
       heading: 'Límites',
       paragraphs: [
-        'Las reglas del HTML de correo que necesitan Outlook y otros clientes viven en el back, no aquí. En diciembre hice yo mismo tres cambios pequeños en el back, entre ellos el soporte de GIF animados. El recuento de tests es una búsqueda estática, unos 588 casos; no he ejecutado un informe de cobertura.',
+        'Las reglas del HTML de correo que necesitan Outlook y otros clientes viven en el back, no aquí. El generador en sí no lo escribí yo; mi parte ahí, de diciembre, son los GIF animados, las rejillas de tarjetas con separación y la comprobación del ancho de las columnas, integrados en la rama de desarrollo. El recuento de tests es una búsqueda estática, unos 588 casos; no he ejecutado un informe de cobertura.',
         'No puedo decir si el builder ha llegado a clientes; describo lo que hace el código. Lo desarrollé con ayuda de Claude Code. La grabación se hace en local con respuestas de IA enlatadas y un email inventado: no se gastan créditos y no se envía nada.',
       ],
     },

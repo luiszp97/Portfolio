@@ -312,7 +312,7 @@ Sticky facts column; sections hairline-topped by 1.5px ink rule, each with a cas
 - **Do** keep both locales in step: every demo clip, poster and alt text exists for `en` and `es`, and the language switch lands on the same page in the other language.
 - **Do** use the single authored arrow (`Arrow`, 1.75 stroke, right/down/left) for every link that moves somewhere.
 - **Do** set page and section headlines in Tanker 400 uppercase and everything else in Switzer, body at 400; measures stay at 40 to 44rem.
-- **Do** state what the work is and what the author built, scoped to the front end; never claim the back end, the AI model or work he did not do; copy stays literal.
+- **Do** state what the work is and what the author built, scoped to what he wrote (mostly front end, plus specific API work in NestJS and MongoDB); never claim the back-end architecture, the AI model or work he did not do; copy stays literal.
 - **Do** record each demo per language (`public/video/<slug>.<en|es>.*`) and show native controls under reduced motion.
 - **Do** keep the page content visible by default; motion only enhances (settle, hover lift, view transition).
 

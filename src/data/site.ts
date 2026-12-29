@@ -16,14 +16,14 @@ export const contact = {
 
 export const meta: L<{ title: string; description: string }> = {
   en: {
-    title: 'Luis Alejandro Zambrano Parra — Frontend developer',
+    title: 'Luis Alejandro Zambrano Parra — Full-stack developer',
     description:
-      'Frontend developer in React, Next.js and TypeScript who builds whole product modules: e-signature, proposals, AI landing pages and email. Works daily with AI agents.',
+      'Full-stack developer, strongest on the front end: React, Next.js, TypeScript and Node.js (NestJS). Builds whole product modules: e-signature, proposals, AI landing pages and email. Works daily with AI agents.',
   },
   es: {
-    title: 'Luis Alejandro Zambrano Parra — Desarrollador frontend',
+    title: 'Luis Alejandro Zambrano Parra — Desarrollador full stack',
     description:
-      'Desarrollador frontend en React, Next.js y TypeScript que construye módulos de producto completos: firma electrónica, propuestas, landings y email con IA. Trabaja a diario con agentes de IA.',
+      'Desarrollador full stack con el front end como fuerte: React, Next.js, TypeScript y Node.js (NestJS). Construye módulos de producto completos: firma electrónica, propuestas, landings y email con IA. Trabaja a diario con agentes de IA.',
   },
 };
 
@@ -81,7 +81,7 @@ export const ui: L<Ui> = {
     switchLabel: 'Leer en español',
     statement: 'I build whole product modules.',
     statementSub:
-      'Frontend developer in React, Next.js and TypeScript, working with AI agents. Currently at Clientify, a CRM and marketing platform.',
+      'Full-stack developer, strongest on the front end: React, Next.js, TypeScript and Node.js (NestJS), working with AI agents. Currently at Clientify, a CRM and marketing platform.',
     write: { title: 'Write to me', go: 'Contact details' },
     labelFields: { role: 'Role', stack: 'Stack', period: 'Period' },
     seeWork: 'See the work',
@@ -103,6 +103,10 @@ export const ui: L<Ui> = {
         {
           heading: 'Between the apps',
           body: 'The main app and the builders are separate applications, so I worked on what connects them. I wrote the receiving side of the session handoff, a short-lived token encrypted as a JWE (AES-256-GCM, valid for 120 seconds) that the main app issues, and I contributed to the endpoint that issues it. Each builder talks to its host through postMessage and checks the sender’s origin. For the AI job socket I replaced a user id sent by the client with the user’s own token; the server then takes the identity only from that token.',
+        },
+        {
+          heading: 'In the API',
+          body: 'Most of my work is on the front end, and part of it is in the API behind the builders: REST, written in NestJS on Express, with MongoDB. There I built the animated GIFs of the AI newsletters: the rendering engine, the service, the MongoDB model and repository, the hosting of the files and the tests. I also added a check that rejects newsletter columns too wide for the email. For proposals I worked on the PDF the server generates (print styles, margins and sheet sizes) and on the languages of the blocks written with AI.',
         },
         {
           heading: 'Quality',
@@ -184,7 +188,7 @@ export const ui: L<Ui> = {
     switchLabel: 'Read in English',
     statement: 'Construyo módulos de producto completos.',
     statementSub:
-      'Desarrollador frontend en React, Next.js y TypeScript, que trabaja con agentes de IA. Actualmente en Clientify, una plataforma de CRM y marketing.',
+      'Desarrollador full stack con el front end como fuerte: React, Next.js, TypeScript y Node.js (NestJS), trabajando con agentes de IA. Actualmente en Clientify, una plataforma de CRM y marketing.',
     write: { title: 'Escríbeme', go: 'Datos de contacto' },
     labelFields: { role: 'Rol', stack: 'Stack', period: 'Periodo' },
     seeWork: 'Ver el trabajo',
@@ -206,6 +210,10 @@ export const ui: L<Ui> = {
         {
           heading: 'Entre aplicaciones',
           body: 'La aplicación principal y los builders son aplicaciones separadas, así que trabajé en lo que las une. Escribí el lado receptor del traspaso de sesión, un token de corta vida cifrado como JWE (AES-256-GCM, válido 120 segundos) que emite la aplicación principal, y contribuí al endpoint que lo emite. Cada builder habla con su anfitrión por postMessage y comprueba el origen del remitente. En el socket de jobs de IA sustituí un id de usuario enviado por el cliente por el token del propio usuario; el servidor toma entonces la identidad solo de ese token.',
+        },
+        {
+          heading: 'En la API',
+          body: 'La mayor parte de mi trabajo está en el front end, y una parte está en la API que hay detrás de los builders: REST, escrita en NestJS sobre Express, con MongoDB. Ahí construí los GIF animados de las newsletters con IA: el motor de render, el servicio, el modelo y el repositorio en MongoDB, el alojamiento de los ficheros y los tests. También añadí una comprobación que rechaza las columnas que no caben en el ancho del email. En propuestas trabajé en el PDF que genera el servidor (estilos de impresión, márgenes y tamaños de hoja) y en los idiomas de los bloques escritos con IA.',
         },
         {
           heading: 'Calidad',
