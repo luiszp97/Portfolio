@@ -52,6 +52,12 @@ typography:
     fontWeight: 400
     lineHeight: 1
     letterSpacing: "0.005em"
+  tab:
+    fontFamily: "Tanker, Arial Narrow, Helvetica Neue, Impact, sans-serif"
+    fontSize: "clamp(1.5rem, 0.95rem + 2.4vw, 2.75rem)"
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: "0.005em"
   h3:
     fontFamily: "Switzer, Helvetica Neue, Arial, system-ui, sans-serif"
     fontSize: "1.25rem"
@@ -217,7 +223,7 @@ The pair was chosen on 2026-12-21 by the owner after two comparison rounds (comm
 - **Body** (400, 1.0625rem, 1.58); prose measure 40rem, case sections 44rem, `text-wrap: pretty`.
 - **UI** (400, 0.9375rem, 1.58): masthead links, case facts values, back link (600).
 - **Code** (SF Mono stack via `ui-monospace`, 0.88em): inline `code` chips on `paper-tint` with a 3px radius. The one intentional second face, for file names and commands only; never a display or UI face, and the hook exception is recorded in `.impeccable/config.json`.
-- **Tab** (600, 1.0625rem): `ink-soft`, `ink` when open or hovered.
+- **Tab** (Tanker 400, uppercase, clamp 1.5rem to 2.75rem, 1, 0.005em): the label of each group of projects, the one place Tanker goes below the case-section size, so that three fit side by side on a 320px screen. Under or beside it, the number of projects (Switzer 600, 0.875rem) and a short note (400, 0.875rem).
 - **Tag** (600, 0.875rem, `ink`): what kind of thing a project is.
 - **Label** (700, 0.875rem): `dt` field names, in `ink-soft`. Meta lines are 400 at 0.875rem. Never uppercase, never letter-spaced; capitals belong to Tanker headlines only.
 - **Button** (600, 1rem, 1.2).
@@ -232,7 +238,7 @@ A single 88rem `wrap` with fluid `gutter` (clamp 1.25rem to 3.5rem). Sections pa
 - **Masthead:** name left (700), nav right wrapping (Work, Earlier, Method, Contact, EN/ES, Pause demos), 0.9375rem, `ink-soft` links turning `ink`. No bar, no background.
 - **Hero:** statement + lead + two buttons on the left, a ruled "Selected work" index on the right (title, year, arrow per row), aligned to the bottom edge. Stacks on small screens.
 - **Section head / split:** heading in columns 1 to 5, prose in columns 7 to 12 above 62em.
-- **Projects:** one section with three groups behind tabs (Work, Earlier, Own). Heading in columns 1 to 5 and tabs from column 7 on the same 1px `rule`, stacked below 62em. Each group opens with its own split intro; Work ends with the tinted "underneath" band.
+- **Projects:** one section with three groups behind tabs (Work, Earlier, Own). The heading, then the tabs as one control across the full content width. Each group opens with its own split intro; Work ends with the tinted "underneath" band.
 - **Plates:** 12-column; media columns 1 to 7 and body columns 9 to 12, mirrored on even plates (media 6 to 12, body 1 to 4). Vertical gap between plates `clamp(4rem, 9vw, 8rem)`. Stacked media-then-text below 62em.
 - **Facts:** `dl` of rows, each with a 1px `rule` top border and 0.9rem padding.
 - **Prose sections:** heading plus 40rem prose, on paper, on `paper-tint`, or on `dark`.
@@ -242,7 +248,7 @@ A single 88rem `wrap` with fluid `gutter` (clamp 1.25rem to 3.5rem). Sections pa
 - **Case page:** back link, case title, lede, full-width stage, then a 12-column body: sticky facts in columns 1 to 4 (top 2rem), sections in columns 6 to 12. Each section opens with a 1.5px ink rule. Ends with a hairline-topped nav (back to work, next project as a large Tanker title with arrow).
 
 ### Named Rules
-**The Hairline Rule.** Structure is drawn with 1px `rule` lines (1.5px `ink` for a heading or list head), never with boxes, cards or tinted panels around text.
+**The Hairline Rule.** Structure is drawn with 1px `rule` lines (1.5px `ink` for a heading or list head), never with boxes, cards or tinted panels around text. The one exception is the project tabs, a control and not a container.
 
 ## Elevation & Depth
 
@@ -272,7 +278,11 @@ Rectangular with 6px radius, 1.5px ink border, 0.8rem x 1.15rem padding, weight 
 - **Default (plate "Read the full case"):** transparent with ink border; hover fills ink.
 
 ### Tabs
-Only for the three groups of projects. Words, not buttons with a shape: the open tab is `ink` with a 1.5px `ink` rule sitting on the section's 1px hairline; the rest are `ink-soft`. No fill, no pill, no icon; at least 2.75rem tall. ARIA tablist: arrows, Home and End move and open. The hashes `#work`, `#earlier` and `#own` open their tab from anywhere, stop the page just above the tabs, the address follows the open tab, and the language switch keeps it. Changing group closes any enlarged screen. The group is chosen by an inline script before it is parsed, so nothing flashes. Without scripts there are no tabs and the three groups follow each other.
+Only for the three groups of projects. A segmented control across the full content width: three equal, square-cornered parts in a 1.5px `ink` outline, divided by 1.5px `ink` lines, at least 4.5rem tall (6rem from 48em). The open part is filled with `ink` and its text is `paper`; the others are transparent with `ink` text and fill with `stage` on hover. Each shows its label, how many projects it holds (counted from the data) and, from 48em, a short note. No pill, no icon, no shadow.
+
+This is a deliberate exception to the Hairline Rule and to "no tinted panels", made on 2026-12-29 because the first version (words with an underline) was easy to miss. It covers this control only: text and projects still sit on hairlines, never in boxes. It does not stick to the top while scrolling: it would cover the demos and whatever has the focus, and changing group from deep inside one would force a jump.
+
+ARIA tablist: arrows, Home and End move and open. The hashes `#work`, `#earlier` and `#own` open their tab from anywhere, stop the page just above the tabs, the address follows the open tab, and the language switch keeps it. Changing group closes any enlarged screen. The group is chosen by an inline script before it is parsed, so nothing flashes. Without scripts there are no tabs and the three groups follow each other.
 
 ### Tags
 What kind of thing a project is (Builder, AI, Security), one to three per project, from the short shared vocabulary in `src/data/tags.ts`. Plain `ink` words at weight 600 under the project title, divided by 1px vertical hairlines, so they never read as the stack line (`ink-soft`, regular, commas or middots). On a case page they are the Type row of the facts. They inform; they are not links or filters. Never above a title, never in capitals, never in a box. Add a word to the vocabulary only when no existing one fits.
@@ -333,10 +343,10 @@ Sticky facts column; sections hairline-topped by 1.5px ink rule, each with a cas
 - **Don't** add hard offset shadows, gradient text, or nested cards (a stage inside a card, a card inside a card).
 - **Don't** reopen the palette: the louder options were compared and declined on 2026-12-21.
 - **Don't** add a second icon, glyph icons or emoji; the arrow is the only icon.
-- **Don't** wrap text in cards, bordered boxes or tinted panels; use hairlines.
+- **Don't** wrap text in cards, bordered boxes or tinted panels; use hairlines. The project tabs are the only exception.
 - **Don't** add shadows to anything except the clip on its stage.
 - **Don't** add a second dark surface, gradients, glass or a dark mode; the site is light only (`color-scheme: light`).
-- **Don't** use blue as a background, heading colour or border outside the stage.
+- **Don't** use blue as a background, heading colour or border outside the stage (and the hover of the project tabs).
 - **Don't** invent metrics, client names, testimonials or "in production" claims; unset contact values stay as marked placeholders.
 - **Don't** let a clip autoplay under reduced motion, or play off-screen.
 

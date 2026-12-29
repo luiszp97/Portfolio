@@ -45,7 +45,13 @@ export interface Ui {
   back: string;
   next: string;
   /** The one projects section and its tabs; each tab opens with its own intro (how, earlier, own). */
-  projects: { heading: string; tabsLabel: string; tabs: { work: string; earlier: string; own: string } };
+  projects: {
+    heading: string;
+    tabsLabel: string;
+    tabs: Record<'work' | 'earlier' | 'own', { label: string; note: string }>;
+    /** Follows the number of projects in each tab. */
+    count: { one: string; other: string };
+  };
   how: { heading: string; body: string[] };
   underneath: { heading: string; blocks: { heading: string; body: string }[] };
   earlier: {
@@ -93,7 +99,16 @@ export const ui: L<Ui> = {
     readCase: 'Read the full case',
     back: 'All work',
     next: 'Next work',
-    projects: { heading: 'Projects', tabsLabel: 'Project groups', tabs: { work: 'Work', earlier: 'Earlier', own: 'Own' } },
+    projects: {
+      heading: 'Projects',
+      tabsLabel: 'Project groups',
+      tabs: {
+        work: { label: 'Work', note: 'Clientify and Crazy Imagine' },
+        earlier: { label: 'Earlier', note: 'Freelance, on Upwork' },
+        own: { label: 'Own', note: 'Apps and tools for myself' },
+      },
+      count: { one: 'project', other: 'projects' },
+    },
     how: {
       heading: 'Five projects, shown running.',
       body: [
@@ -203,7 +218,16 @@ export const ui: L<Ui> = {
     readCase: 'Leer el caso completo',
     back: 'Todo el trabajo',
     next: 'Siguiente trabajo',
-    projects: { heading: 'Proyectos', tabsLabel: 'Grupos de proyectos', tabs: { work: 'Trabajo', earlier: 'Antes', own: 'Propios' } },
+    projects: {
+      heading: 'Proyectos',
+      tabsLabel: 'Grupos de proyectos',
+      tabs: {
+        work: { label: 'Trabajo', note: 'Clientify y Crazy Imagine' },
+        earlier: { label: 'Antes', note: 'Freelance, en Upwork' },
+        own: { label: 'Propios', note: 'Apps y herramientas para mí' },
+      },
+      count: { one: 'proyecto', other: 'proyectos' },
+    },
     how: {
       heading: 'Cinco proyectos, funcionando.',
       body: [

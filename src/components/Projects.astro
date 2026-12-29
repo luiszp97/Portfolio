@@ -4,6 +4,7 @@
 import type { Locale } from '../data/works';
 import { getWork, featured } from '../data/works';
 import { ui } from '../data/site';
+import { projects as own } from '../data/projects';
 import Plate from './Plate.astro';
 import Inline from './Inline.astro';
 import Gallery from './Gallery.astro';
@@ -25,6 +26,7 @@ const t = ui[locale];
 const works = featured.map((slug) => getWork(slug));
 // The ids double as the hashes that open each tab: #work, #earlier, #own.
 const groups = ['work', 'earlier', 'own'] as const;
+const counts = { work: works.length, earlier: t.earlier.prints.length, own: own.length };
 // The screens of each earlier project, by the ids in site.ts.
 const screens: Record<string, ImageMetadata> = {
   shipdatecard: shipluxLibrary,
@@ -45,7 +47,9 @@ const screens: Record<string, ImageMetadata> = {
       <div class="tabs" role="tablist" aria-label={t.projects.tabsLabel}>
         {groups.map((id, i) => (
           <button type="button" class="tab" role="tab" id={`tab-${id}`} aria-controls={id} aria-selected={i === 0 ? 'true' : 'false'}>
-            {t.projects.tabs[id]}
+            <span class="tab__label">{t.projects.tabs[id].label}</span>
+            <span class="tab__count">{counts[id]} {t.projects.count[counts[id] === 1 ? 'one' : 'other']}</span>
+            <span class="tab__note">{t.projects.tabs[id].note}</span>
           </button>
         ))}
       </div>
