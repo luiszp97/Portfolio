@@ -1,8 +1,9 @@
 ---
-import { Image } from 'astro:assets';
-import type { Locale } from '../data/works';
+import { Image, getImage } from 'astro:assets';
+import type { L, Locale } from '../data/works';
 import type { Project } from '../data/projects';
 import { ui } from '../data/site';
+import Tags from './Tags.astro';
 
 interface Props {
   project: Project;
@@ -12,40 +13,66 @@ interface Props {
 }
 const { project: p, locale, variant } = Astro.props;
 const t = ui[locale];
+const pick = (value: string | L<string>) => (typeof value === 'string' ? value : value[locale]);
 
 const found = import.meta.glob<{ default: ImageMetadata }>('../assets/projects/**/*.{png,jpg,jpeg,webp}', { eager: true });
-const shots = p.shots.flatMap((s) => {
-  const meta = found[`../assets/projects/${p.slug}/${s.file}`]?.default;
-  return meta ? [{ meta, alt: s.alt[locale] }] : [];
-});
+const asset = (file: string) => found[`../assets/projects/${p.slug}/${file}`]?.default;
 // Screens are saved at 2x. Desktop windows show at their real logical size; phones at a fixed width.
 const logicalWidth = (m: ImageMetadata) => (p.frame === 'phone' ? 360 : Math.round(m.width / 2));
+const shots = (
+  await Promise.all(
+    p.shots.map(async (s) => {
+      const meta = asset(pick(s.file));
+      if (!meta) return [];
+      const narrow = s.narrow && asset(pick(s.narrow));
+      // With a narrow version, that one is the base image and the wide one takes over on large screens.
+      const wide = narrow && (await getImage({ src: meta, width: logicalWidth(meta), densities: [1, 2] }));
+      return [{ meta: narrow || meta, wide, alt: s.alt[locale] }];
+    }),
+  )
+).flat();
+const hasNarrow = shots.some((s) => s.wide);
 ---
-<article class={`own own--${variant} own--${p.frame}`}>
+<article class={`own own--${variant} own--${p.frame}${hasNarrow ? ' own--adaptive' : ''}`}>
   {shots.length > 0 && (
     <div class="own__stage" role="group" aria-label={`${t.own.shotsLabel}: ${p.title}`} style={`--n: ${shots.length}`}>
-      {shots.map((s, i) => (
-        <Image
-          class="own__shot"
-          src={s.meta}
-          alt={s.alt}
-          width={logicalWidth(s.meta)}
-          densities={[1, 2]}
-          loading={variant === 'lead' && i === 0 ? 'eager' : 'lazy'}
-          decoding="async"
-        />
+      {shots.map((s) => (
+        <picture class="own__picture">
+          {s.wide && (
+            <source
+              media="(min-width: 80em)"
+              srcset={s.wide.srcSet.attribute}
+              width={s.wide.attributes.width}
+              height={s.wide.attributes.height}
+            />
+          )}
+          <Image
+            class="own__shot"
+            src={s.meta}
+            alt={s.alt}
+            width={logicalWidth(s.meta)}
+            densities={[1, 2]}
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
       ))}
     </div>
   )}
   <div class="own__body">
-    <p class="own__meta">{p.year} · {p.kind[locale]}</p>
-    <h3 class="own__title">{p.title}</h3>
-    <p class="own__lede">{p.lede[locale]}</p>
-    <ul class="own__points">
-      {p.points[locale].map((point) => <li>{point}</li>)}
-    </ul>
-    <dl class="facts facts--short own__stack">
-      <div><dt>{t.labelFields.stack}</dt><dd>{p.stack}</dd></div>
-    </dl>
+    <div>
+      <p class="own__meta">{p.year} · {p.kind[locale]}</p>
+      <h4 class="own__title">{p.title}</h4>
+      <Tags tags={p.tags} locale={locale} />
+      <p class="own__lede">{p.lede[locale]}</p>
+    </div>
+    <div class="own__detail">
+      <ul class="own__points">
+        {p.points[locale].map((point) => <li>{point}</li>)}
+      </ul>
+      <dl class="facts facts--short own__stack">
+        <div><dt>{t.labelFields.stack}</dt><dd>{pick(p.stack)}</dd></div>
+      </dl>
+    </div>
   </div>
 </article>

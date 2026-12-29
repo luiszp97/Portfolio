@@ -3,37 +3,13 @@ import type { Locale } from '../data/works';
 import { getWork, featured } from '../data/works';
 import { contact, ui, pathFor } from '../data/site';
 import Base from '../layouts/Base.astro';
-import Plate from './Plate.astro';
 import Arrow from './Arrow.astro';
-import Inline from './Inline.astro';
-import OwnProjects from './OwnProjects.astro';
-import Gallery from './Gallery.astro';
-import shipluxLibrary from '../assets/earlier/shiplux-library-shipdatecard.png';
-import libraryDropdown from '../assets/earlier/shiplux-library-dropdown.png';
-import librarySection from '../assets/earlier/shiplux-library-section.png';
-import libraryPopup from '../assets/earlier/shiplux-library-popup.png';
-import shipluxSite from '../assets/earlier/shiplux-site-home.png';
-import shipluxMap from '../assets/earlier/shiplux-site-map.png';
-import shipluxBlog from '../assets/earlier/shiplux-site-blog.png';
-import shipluxArticle from '../assets/earlier/shiplux-site-article.png';
-import shipluxService from '../assets/earlier/shiplux-site-service.png';
+import Projects from './Projects.astro';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = ui[locale];
 const works = featured.map((slug) => getWork(slug));
-// The screens of each earlier project, by the ids in site.ts.
-const screens: Record<string, ImageMetadata> = {
-  shipdatecard: shipluxLibrary,
-  dropdown: libraryDropdown,
-  section: librarySection,
-  popup: libraryPopup,
-  home: shipluxSite,
-  map: shipluxMap,
-  blog: shipluxBlog,
-  article: shipluxArticle,
-  service: shipluxService,
-};
 // Profiles that leave the site: shown by name, never as a raw address.
 const profiles = [
   { label: t.exit.linkedin, href: contact.linkedin },
@@ -67,59 +43,7 @@ const profiles = [
     </nav>
   </section>
 
-  <section class="section section--work" id="work" aria-labelledby="how">
-    <div class="wrap">
-      <div class="section__head">
-        <h2 id="how">{t.how.heading}</h2>
-        <div class="prose">{t.how.body.map((p) => <p>{p}</p>)}</div>
-      </div>
-      <div class="plates">
-        {works.map((w, i) => <Plate work={w} locale={locale} eager={i === 0} />)}
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--tint" aria-labelledby="underneath">
-    <div class="wrap split">
-      <h2 id="underneath">{t.underneath.heading}</h2>
-      <div class="prose">
-        {t.underneath.blocks.map((b) => (
-          <>
-            <h3>{b.heading}</h3>
-            <p><Inline text={b.body} /></p>
-          </>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="earlier" aria-labelledby="earlier-h">
-    <div class="wrap">
-      <div class="split">
-        <h2 id="earlier-h">{t.earlier.heading}</h2>
-        <div class="prose">
-          {t.earlier.body.map((p) => <p>{p}</p>)}
-        </div>
-      </div>
-      <ul class="prints">
-        {t.earlier.prints.map((print) => (
-          <li class="print">
-            <h3 class="print__title">{print.title}</h3>
-            <p class="print__note">{print.note}</p>
-            <p class="pending">{t.earlier.pending}</p>
-            <Gallery
-              id={print.id}
-              title={print.title}
-              locale={locale}
-              items={print.items.map((item) => ({ src: screens[item.id], alt: item.alt, caption: item.caption }))}
-            />
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <OwnProjects locale={locale} />
+  <Projects locale={locale} />
 
   <section class="section section--dark" id="method" aria-labelledby="method-h">
     <div class="wrap split">

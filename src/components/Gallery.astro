@@ -65,6 +65,8 @@ const full = await Promise.all(items.map((item) => getImage({ src: item.src, wid
     const step = () => (slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth);
     let index = 0;
     function sync() {
+      // Inside a hidden tab every measure is 0; the observer below calls again once it shows.
+      if (!track.clientWidth) return;
       const atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
       index = atEnd ? slides.length - 1 : Math.min(slides.length - 1, Math.round(track.scrollLeft / step()));
       count.textContent = String(index + 1);
@@ -83,10 +85,10 @@ const full = await Promise.all(items.map((item) => getImage({ src: item.src, wid
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(sync);
       }, { passive: true });
-      window.addEventListener('resize', sync);
       prev.addEventListener('click', () => go(index - 1));
       next.addEventListener('click', () => go(index + 1));
-      sync();
+      // Fires on start, on every resize and when a hidden gallery appears.
+      new ResizeObserver(sync).observe(track);
     }
     root.dataset.ready = '';
 

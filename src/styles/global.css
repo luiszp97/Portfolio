@@ -1,7 +1,7 @@
 /* Paper and ink. A printed monograph read on screen: warm paper, near-black ink,
    one electric blue for what moves you somewhere. The demos carry the colour.
    Tokens, base, then the page parts in the order they appear:
-   masthead, hero, sections, plates (one project each), prose, case page, footer. */
+   masthead, hero, sections, projects (tabs, tags, plates), prose, case page, footer. */
 
 @font-face {
   font-family: "Switzer";
@@ -168,7 +168,8 @@ a:hover {
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   text-wrap: balance;
 }
 h1,
@@ -183,7 +184,8 @@ h2 {
   font-size: var(--fs-h2);
   line-height: 1;
 }
-h3 {
+h3,
+h4 {
   font-size: var(--fs-h3);
   line-height: 1.25;
   letter-spacing: -0.005em;
@@ -433,9 +435,6 @@ code {
 .section {
   padding-block: var(--section-pad);
 }
-.section--work {
-  padding-top: clamp(1.5rem, 3vw, 2.5rem);
-}
 .section--tint {
   background: var(--paper-tint);
 }
@@ -491,15 +490,131 @@ code {
   max-width: 40rem;
   text-wrap: pretty;
 }
-.prose h3 {
+.prose h4 {
   margin-top: 1rem;
 }
-.prose h3 + p {
+.prose h4 + p {
   margin-top: -0.5rem;
 }
 .prose p:first-child:not(:only-child) {
   font-size: var(--fs-lead);
   line-height: 1.5;
+}
+
+/* ---------- Projects: one section, three groups behind tabs ---------- */
+.projects {
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+.projects__head {
+  display: grid;
+  gap: 1rem var(--gap);
+  align-items: end;
+  border-bottom: 1px solid var(--rule);
+}
+/* The tabs are words on the section's hairline; the open one gets the ink rule.
+   They appear only when the script that opens the right group has run. */
+.tabs {
+  display: none;
+  gap: clamp(1.5rem, 4vw, 2.25rem);
+}
+[data-tab] .tabs {
+  display: flex;
+}
+.tab {
+  min-height: 2.75rem;
+  margin-bottom: -1px;
+  padding: 0.6rem 0;
+  border: 0;
+  border-bottom: 1.5px solid transparent;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+.tab:hover {
+  color: var(--ink);
+}
+.tab[aria-selected="true"] {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+}
+.projects:not([data-tab]) .projects__head,
+.projects__head h2 {
+  padding-bottom: 0.25rem;
+}
+@media (min-width: 62em) {
+  .projects__head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .projects__head h2 {
+    grid-column: 1 / span 5;
+    padding-bottom: 0.9rem;
+  }
+  /* The tabs start where the intro text below starts. */
+  .tabs {
+    grid-column: 7 / span 6;
+  }
+}
+.panel {
+  padding-block: clamp(2rem, 4vw, 3.5rem) var(--section-pad);
+}
+/* The panel is as wide as the page: its focus ring goes inside, and only when reached with Tab. */
+.panel:focus-visible {
+  outline-offset: -2px;
+}
+.panel[data-ring="off"]:focus-visible {
+  outline: none;
+}
+/* The last thing in the work group is a full-width band, so it brings its own space. */
+.panel:has(> .underneath) {
+  padding-bottom: 0;
+}
+.underneath {
+  margin-top: var(--section-pad);
+}
+/* A link to a group stops above the tabs, not below them. */
+[data-tab] > .panel {
+  scroll-margin-top: 7rem;
+}
+[data-tab="work"] > .panel:not(#work),
+[data-tab="earlier"] > .panel:not(#earlier),
+[data-tab="own"] > .panel:not(#own) {
+  display: none;
+}
+/* Each group's own headline: one step below the section's. */
+.group-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+}
+
+/* ---------- Tags: what kind of thing a project is ---------- */
+/* Ink words divided by hairlines, so they never read as the soft, dotted stack line. */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0;
+  margin-top: 0.85rem;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.tags li + li {
+  margin-left: 0.65rem;
+  padding-left: 0.65rem;
+  border-left: 1px solid var(--ink-soft);
+}
+.facts .tags {
+  margin-top: 0.15rem;
+  font-size: inherit;
 }
 
 /* ---------- Plates: one project each ---------- */
@@ -673,8 +788,11 @@ code {
 .print__title {
   font-size: 1.5rem;
 }
+.print .tags {
+  margin-top: 0.5rem;
+}
 .print__note {
-  margin-top: 0.15rem;
+  margin-top: 0.5rem;
   font-size: var(--fs-small);
   color: var(--ink-soft);
 }
@@ -890,6 +1008,13 @@ html:has(.lightbox[open]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* Six tiles with no loose one at the end: wide tiles fill their row at two columns,
+   and at six the rows run wide + narrow, narrow + wide, half + half. */
+@media (min-width: 48em) {
+  .own-grid__wide {
+    grid-column: 1 / -1;
+  }
+}
 @media (min-width: 80em) {
   .own-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -897,7 +1022,10 @@ html:has(.lightbox[open]) {
   .own-grid > li {
     grid-column: span 2;
   }
-  .own-grid > li:nth-child(n + 4) {
+  .own-grid > .own-grid__wide {
+    grid-column: span 4;
+  }
+  .own-grid > li:nth-child(n + 5) {
     grid-column: span 3;
   }
 }
@@ -927,10 +1055,20 @@ html:has(.lightbox[open]) {
   max-width: 100%;
   max-height: 100%;
 }
+.own__picture {
+  display: contents;
+}
 /* A desktop window is transparent at its corners, so the shadow follows its outline. */
 .own--window .own__shot {
   border-radius: 10px;
   filter: drop-shadow(0 1px 2px var(--shadow-near)) drop-shadow(0 14px 22px var(--shadow-far));
+}
+/* A screen with a narrow version: stacked on phones, side by side from there up. */
+@media (max-width: 47.99em) {
+  .own--adaptive .own__stage {
+    flex-direction: column;
+    padding-block: 1.5rem;
+  }
 }
 /* Phone screens sit side by side, two to a row on small screens. */
 .own--phone .own__stage {
@@ -943,6 +1081,17 @@ html:has(.lightbox[open]) {
 @media (min-width: 48em) {
   .own--phone .own__stage {
     grid-template-columns: repeat(var(--n, 4), minmax(0, 15rem));
+  }
+}
+.own--phone.own--tile .own__stage {
+  height: auto;
+}
+@media (min-width: 80em) {
+  .own--phone.own--tile .own__stage {
+    grid-template-columns: repeat(var(--n, 4), minmax(0, 10.8rem));
+    align-content: center;
+    height: clamp(19rem, 36vw, 27rem);
+    padding-block: 1.5rem;
   }
 }
 .own--phone .own__shot {
@@ -995,27 +1144,34 @@ html:has(.lightbox[open]) {
 .own__stack {
   margin-top: 1.25rem;
 }
-/* The lead project is a full-width stage with the phones, then its text in two columns. */
+/* The lead project is a full-width stage, then its text in two columns. */
 @media (min-width: 62em) {
   .own--lead .own__body {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    /* The title block stays tight; the spare height goes to the fourth row. */
-    grid-template-rows: repeat(3, min-content) 1fr;
     column-gap: var(--gap);
     align-items: start;
   }
-  .own--lead .own__body > :nth-child(-n + 3) {
+  .own--lead .own__body > :first-child {
     grid-column: 1 / span 5;
   }
-  .own--lead .own__points {
+  .own--lead .own__detail {
     grid-column: 7 / span 6;
-    grid-row: 1 / span 4;
+  }
+  .own--lead .own__points {
     margin-top: 0;
   }
-  .own--lead .own__stack {
-    grid-column: 7 / span 6;
-    grid-row: 5;
+}
+/* Wide tiles split their text the same way, so no line runs the width of the tile. */
+@media (min-width: 48em) {
+  .own-grid__wide .own__body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gap);
+    align-items: start;
+  }
+  .own-grid__wide .own__points {
+    margin-top: 0;
   }
 }
 
@@ -1286,9 +1442,7 @@ html:has(.lightbox[open]) {
 }
 
 /* ---------- Motion: one authored moment, content visible by default ---------- */
-@view-transition {
-  navigation: auto;
-}
+/* The @view-transition rule that turns these on is in the head of Base.astro. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 220ms;
@@ -1306,6 +1460,7 @@ html:has(.lightbox[open]) {
   .frame,
   .arrow,
   .btn,
+  .tab,
   .bulb__track,
   .bulb__thumb,
   .bulb__thumb svg,

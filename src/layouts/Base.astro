@@ -32,6 +32,13 @@ const alt = new URL(pathFor(otherLocale(locale), path), site).href;
         if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
       } catch (e) {}
     </script>
+    <style is:inline>
+      /* Here and not in global.css: from the external sheet it can arrive after the first paint,
+         and then the browser skips the transition between pages. */
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
     <meta name="color-scheme" content="light" />
