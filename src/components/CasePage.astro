@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro';
 import Frame from './Frame.astro';
 import Arrow from './Arrow.astro';
 import Inline from './Inline.astro';
+import Tags from './Tags.astro';
 
 interface Props { locale: Locale; slug: string }
 const { locale, slug } = Astro.props;
@@ -29,6 +30,7 @@ const next = getWork(featured[(index + 1) % featured.length]);
     <div class="wrap case-body">
       <aside class="case-facts" aria-label={t.factsLabel}>
         <dl class="facts">
+          <div><dt>{t.labelFields.type}</dt><dd><Tags tags={work.tags} locale={locale} /></dd></div>
           <div><dt>{t.labelFields.period}</dt><dd>{work.year}</dd></div>
           <div><dt>{t.labelFields.stack}</dt><dd>{work.medium[locale]}</dd></div>
           <div><dt>{t.labelFields.role}</dt><dd>{work.role[locale]}</dd></div>

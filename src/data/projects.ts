@@ -3,11 +3,14 @@
 // lines, commits or tests, no "in production" or "used by" claims, no links until he supplies them.
 // Screenshots live in src/assets/projects/<slug>/ and show invented data only.
 
+import type { Tag } from './tags';
 import type { L } from './works';
 
 export interface ProjectShot {
-  /** File name inside src/assets/projects/<slug>/. */
-  file: string;
+  /** File name inside src/assets/projects/<slug>/, one per language when the interface has both. */
+  file: string | L<string>;
+  /** The same screen at phone width, for small screens where the wide one would be unreadable. */
+  narrow?: L<string>;
   alt: L<string>;
 }
 
@@ -18,21 +21,71 @@ export interface Project {
   kind: L<string>;
   /** Product name; not translated. */
   title: string;
-  stack: string;
+  /** What kind of thing it is; shown as plain text, never a filter. */
+  tags: Tag[];
+  stack: string | L<string>;
   lede: L<string>;
   /** Two or three specifics a reader can check. */
   points: L<string[]>;
   /** `phone`: tall screens shown side by side. `window`: one desktop window at its logical size. */
   frame: 'phone' | 'window';
+  /** Takes the wide slot of its row in the grid. */
+  wide?: boolean;
   shots: ProjectShot[];
 }
 
 export const projects: Project[] = [
   {
+    slug: 'talkscript',
+    year: '2026',
+    kind: { en: 'Chrome extension and web panel', es: 'Extensión de Chrome y panel web' },
+    title: 'Talkscript',
+    tags: ['ai', 'automation', 'extension'],
+    stack: {
+      en: 'TypeScript, no framework · Manifest V3 · IndexedDB · Supabase · AssemblyAI · Jira API',
+      es: 'TypeScript sin framework · Manifest V3 · IndexedDB · Supabase · AssemblyAI · API de Jira',
+    },
+    lede: {
+      en: 'Records a Google Meet call without a bot, tells the speakers apart, and turns the call into a summary and a list of tasks that I confirm and send to Jira.',
+      es: 'Graba una reunión de Google Meet sin bot, separa a quienes hablan y la convierte en un resumen y una lista de tareas que confirmo y envío a Jira.',
+    },
+    points: {
+      en: [
+        'The extension mixes the audio of the tab with my microphone. The recording is kept in the browser and the only service it is sent to is AssemblyAI, for transcription; the database stores the text, never the audio.',
+        'When the conversation makes it clear, a task arrives with its owner and the sentence it came from, shown only if it really is in the transcript. Nothing goes to Jira on its own: I confirm the tasks and then send them.',
+        'The AI and Jira keys are stored in the extension: the panel can replace them but not read them back, and only requests from the panel’s origin get an answer. In the database, row-level security limits each account to its own meetings.',
+      ],
+      es: [
+        'La extensión mezcla el audio de la pestaña con mi micrófono. La grabación se guarda en el navegador y el único servicio al que se envía es AssemblyAI, para transcribirla; la base de datos guarda el texto, nunca el audio.',
+        'Cuando la conversación lo deja claro, la tarea llega con su responsable y la frase de la que salió, que solo se muestra si de verdad está en la transcripción. Nada va a Jira por su cuenta: confirmo las tareas y después las envío.',
+        'Las claves de IA y de Jira se guardan en la extensión: el panel puede cambiarlas pero no leerlas, y solo se responde a las peticiones que vienen del origen del panel. En la base de datos, la seguridad por filas limita cada cuenta a sus propias reuniones.',
+      ],
+    },
+    frame: 'window',
+    shots: [
+      {
+        file: { en: 'panel.en.png', es: 'panel.es.png' },
+        narrow: { en: 'panel-narrow.en.png', es: 'panel-narrow.es.png' },
+        alt: {
+          en: 'The Talkscript panel open on a meeting with tasks to confirm. Each task shows the minute, the highlighted sentence it came from, its owner, a due date and buttons to confirm or discard it. The data is invented.',
+          es: 'El panel de Talkscript abierto en una reunión con tareas por confirmar. Cada tarea muestra el minuto, la frase resaltada de la que salió, su responsable, una fecha límite y botones para confirmarla o descartarla. Los datos son inventados.',
+        },
+      },
+      {
+        file: { en: 'popup.en.png', es: 'popup.es.png' },
+        alt: {
+          en: 'The Talkscript extension window while it records: a timer at 12:47, buttons to pause and finish, the summary language, and links to the AI settings and the Jira connection.',
+          es: 'La ventana de la extensión Talkscript mientras graba: un contador en 12:47, botones para pausar y finalizar, el idioma del resumen y accesos a los ajustes de IA y a la conexión con Jira.',
+        },
+      },
+    ],
+  },
+  {
     slug: 'presupuestos',
     year: '2026',
     kind: { en: 'Android app', es: 'App Android' },
     title: 'Presupuestos',
+    tags: ['mobile', 'finance'],
     stack: 'Kotlin · Jetpack Compose · Room · WorkManager',
     lede: {
       en: 'A budgeting app for my phone: accounts, budgets, debts and a savings plan for each half-month.',
@@ -53,6 +106,7 @@ export const projects: Project[] = [
       ],
     },
     frame: 'phone',
+    wide: true,
     shots: [
       {
         file: '01-home.png',
@@ -89,6 +143,7 @@ export const projects: Project[] = [
     year: '2026',
     kind: { en: 'macOS app', es: 'App de macOS' },
     title: 'QuickRun',
+    tags: ['automation', 'security'],
     stack: 'Swift · SwiftUI · CryptoKit · Keychain',
     lede: {
       en: 'A launcher for the terminal commands I repeat: saved commands and multi-step chains that open in Terminal or iTerm2.',
@@ -122,6 +177,7 @@ export const projects: Project[] = [
     year: '2026',
     kind: { en: 'macOS menu-bar app', es: 'App de barra de menús de macOS' },
     title: 'CopyToClipboard',
+    tags: ['productivity', 'security'],
     stack: 'Swift · SwiftUI · AppKit',
     lede: {
       en: 'Clipboard history for the Mac, like Win+V on Windows: press ⌃⌘V and click an item to paste it where the cursor is.',
@@ -155,6 +211,7 @@ export const projects: Project[] = [
     year: '2026',
     kind: { en: 'macOS menu-bar app', es: 'App de barra de menús de macOS' },
     title: 'Kill Ports',
+    tags: ['devtool'],
     stack: 'Rust · egui · libproc',
     lede: {
       en: 'Lists the ports in use with the process that holds each one, and stops it safely.',
@@ -173,6 +230,7 @@ export const projects: Project[] = [
       ],
     },
     frame: 'window',
+    wide: true,
     shots: [
       {
         file: 'window.png',
@@ -188,6 +246,7 @@ export const projects: Project[] = [
     year: '2026',
     kind: { en: 'macOS menu-bar app', es: 'App de barra de menús de macOS' },
     title: 'IPFlag',
+    tags: ['security', 'network'],
     stack: 'Rust · pf firewall · privileged helper',
     lede: {
       en: 'Shows the flag of the country your connection exits from, and works as a kill switch for a VPN.',
@@ -221,6 +280,7 @@ export const projects: Project[] = [
     year: '2026',
     kind: { en: 'Browser extension', es: 'Extensión de navegador' },
     title: 'RAM Saver',
+    tags: ['extension', 'performance'],
     stack: 'JavaScript · Manifest V3 · Python native helper',
     lede: {
       en: 'Suspends inactive tabs in Brave and shows how much memory the browser itself uses, as a percentage in the toolbar icon.',

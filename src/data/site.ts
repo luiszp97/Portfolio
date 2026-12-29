@@ -1,5 +1,6 @@
 // Site-wide copy and facts.
 
+import type { Tag } from './tags';
 import type { L, Locale } from './works';
 
 export const person = {
@@ -36,20 +37,22 @@ export interface Ui {
   statement: string;
   statementSub: string;
   write: { title: string; go: string };
-  labelFields: { role: string; stack: string; period: string };
+  labelFields: { type: string; role: string; stack: string; period: string };
   seeWork: string;
   factsLabel: string;
   indexLabel: string;
   readCase: string;
   back: string;
   next: string;
+  /** The one projects section and its tabs; each tab opens with its own intro (how, earlier, own). */
+  projects: { heading: string; tabsLabel: string; tabs: { work: string; earlier: string; own: string } };
   how: { heading: string; body: string[] };
   underneath: { heading: string; blocks: { heading: string; body: string }[] };
   earlier: {
     heading: string;
     body: string[];
     /** One gallery per project; the captions say only what the screen shows. */
-    prints: { id: string; title: string; note: string; items: { id: string; caption: string; alt: string }[] }[];
+    prints: { id: string; title: string; tags: Tag[]; note: string; items: { id: string; caption: string; alt: string }[] }[];
     pending: string;
   };
   gallery: { label: string; prev: string; next: string; open: string; close: string; counter: string };
@@ -83,13 +86,14 @@ export const ui: L<Ui> = {
     statementSub:
       'Full-stack developer, strongest on the front end: React, Next.js, TypeScript and Node.js (NestJS), working with AI agents. Currently at Clientify, a CRM and marketing platform.',
     write: { title: 'Write to me', go: 'Contact details' },
-    labelFields: { role: 'Role', stack: 'Stack', period: 'Period' },
+    labelFields: { type: 'Type', role: 'Role', stack: 'Stack', period: 'Period' },
     seeWork: 'See the work',
     factsLabel: 'Project facts',
     indexLabel: 'Selected work',
     readCase: 'Read the full case',
     back: 'All work',
     next: 'Next work',
+    projects: { heading: 'Projects', tabsLabel: 'Project groups', tabs: { work: 'Work', earlier: 'Earlier', own: 'Own' } },
     how: {
       heading: 'Five projects, shown running.',
       body: [
@@ -123,6 +127,7 @@ export const ui: L<Ui> = {
         {
           id: 'shiplux-library',
           title: 'Shiplux Library Components',
+          tags: ['library'],
           note: 'Upwork portfolio',
           items: [
             { id: 'shipdatecard', caption: 'ShipDateCard', alt: 'Storybook page of a ShipDateCard component: a card with a ship date range, delivery dates and a green price badge, a table of controls below, and the library’s components grouped in the sidebar.' },
@@ -134,6 +139,7 @@ export const ui: L<Ui> = {
         {
           id: 'shiplux-site',
           title: 'Shiplux Marketing Site',
+          tags: ['website'],
           note: 'Upwork portfolio',
           items: [
             { id: 'home', caption: 'Home', alt: 'The Shiplux home page: a hero with a truck and the headline Premier Vehicle Transport, Beyond Ordinary, a three-step quote form, and a grid of vehicle shipping services.' },
@@ -150,7 +156,7 @@ export const ui: L<Ui> = {
       heading: 'Software I build on my own.',
       body: [
         'I build applications that make my work easier and help me be more productive. Each one starts from a specific need in my day-to-day, and I answer it with a custom solution built from scratch.',
-        'There are six: a budgeting app for Android, four utilities for macOS written in Swift and Rust, and a browser extension. I develop them with AI agents, like the rest of my work: I decide what each one does, review the result and run it before I rely on it.',
+        'There are seven: an extension and its web panel that turn meetings into tasks, a budgeting app for Android, four utilities for macOS written in Swift and Rust, and an extension that frees browser memory. I develop them with AI agents, like the rest of my work: I decide what each one does, review the result and run it before I rely on it.',
       ],
       shotsLabel: 'Screenshots',
     },
@@ -190,13 +196,14 @@ export const ui: L<Ui> = {
     statementSub:
       'Desarrollador full stack con el front end como fuerte: React, Next.js, TypeScript y Node.js (NestJS), trabajando con agentes de IA. Actualmente en Clientify, una plataforma de CRM y marketing.',
     write: { title: 'Escríbeme', go: 'Datos de contacto' },
-    labelFields: { role: 'Rol', stack: 'Stack', period: 'Periodo' },
+    labelFields: { type: 'Tipo', role: 'Rol', stack: 'Stack', period: 'Periodo' },
     seeWork: 'Ver el trabajo',
     factsLabel: 'Datos del proyecto',
     indexLabel: 'Trabajo seleccionado',
     readCase: 'Leer el caso completo',
     back: 'Todo el trabajo',
     next: 'Siguiente trabajo',
+    projects: { heading: 'Proyectos', tabsLabel: 'Grupos de proyectos', tabs: { work: 'Trabajo', earlier: 'Antes', own: 'Propios' } },
     how: {
       heading: 'Cinco proyectos, funcionando.',
       body: [
@@ -230,6 +237,7 @@ export const ui: L<Ui> = {
         {
           id: 'shiplux-library',
           title: 'Shiplux Library Components',
+          tags: ['library'],
           note: 'Portafolio de Upwork',
           items: [
             { id: 'shipdatecard', caption: 'ShipDateCard', alt: 'Página de Storybook de un componente ShipDateCard: una tarjeta con un rango de fechas de envío, fechas de entrega y una etiqueta verde de precio, una tabla de controles debajo y los componentes de la librería agrupados en la barra lateral.' },
@@ -241,6 +249,7 @@ export const ui: L<Ui> = {
         {
           id: 'shiplux-site',
           title: 'Shiplux Marketing Site',
+          tags: ['website'],
           note: 'Portafolio de Upwork',
           items: [
             { id: 'home', caption: 'Inicio', alt: 'La página de inicio de Shiplux: una portada con un camión y el titular Premier Vehicle Transport, Beyond Ordinary, un formulario de presupuesto de tres pasos y una cuadrícula de servicios de transporte de vehículos.' },
@@ -257,7 +266,7 @@ export const ui: L<Ui> = {
       heading: 'Software que construyo por mi cuenta.',
       body: [
         'Desarrollo aplicaciones que me facilitan el trabajo y me ayudan a ser más productivo. Cada una parte de una necesidad concreta de mi día a día, y la resuelvo con una solución a medida construida desde cero.',
-        'Son seis: una app de presupuestos para Android, cuatro utilidades para macOS escritas en Swift y Rust, y una extensión de navegador. Las desarrollo con agentes de IA, como el resto de mi trabajo: yo decido qué hace cada una, reviso el resultado y la ejecuto antes de darla por buena.',
+        'Son siete: una extensión y su panel web que convierten reuniones en tareas, una app de presupuestos para Android, cuatro utilidades para macOS escritas en Swift y Rust, y una extensión que libera memoria del navegador. Las desarrollo con agentes de IA, como el resto de mi trabajo: yo decido qué hace cada una, reviso el resultado y la ejecuto antes de darla por buena.',
       ],
       shotsLabel: 'Capturas',
     },

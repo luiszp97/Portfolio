@@ -1,0 +1,193 @@
+---
+// The one projects section: three groups behind tabs. Without scripts there are no tabs and the
+// groups simply follow each other, each with its own heading and intro.
+import type { Locale } from '../data/works';
+import { getWork, featured } from '../data/works';
+import { ui } from '../data/site';
+import Plate from './Plate.astro';
+import Inline from './Inline.astro';
+import Gallery from './Gallery.astro';
+import OwnProjects from './OwnProjects.astro';
+import Tags from './Tags.astro';
+import shipluxLibrary from '../assets/earlier/shiplux-library-shipdatecard.png';
+import libraryDropdown from '../assets/earlier/shiplux-library-dropdown.png';
+import librarySection from '../assets/earlier/shiplux-library-section.png';
+import libraryPopup from '../assets/earlier/shiplux-library-popup.png';
+import shipluxSite from '../assets/earlier/shiplux-site-home.png';
+import shipluxMap from '../assets/earlier/shiplux-site-map.png';
+import shipluxBlog from '../assets/earlier/shiplux-site-blog.png';
+import shipluxArticle from '../assets/earlier/shiplux-site-article.png';
+import shipluxService from '../assets/earlier/shiplux-site-service.png';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = ui[locale];
+const works = featured.map((slug) => getWork(slug));
+// The ids double as the hashes that open each tab: #work, #earlier, #own.
+const groups = ['work', 'earlier', 'own'] as const;
+// The screens of each earlier project, by the ids in site.ts.
+const screens: Record<string, ImageMetadata> = {
+  shipdatecard: shipluxLibrary,
+  dropdown: libraryDropdown,
+  section: librarySection,
+  popup: libraryPopup,
+  home: shipluxSite,
+  map: shipluxMap,
+  blog: shipluxBlog,
+  article: shipluxArticle,
+  service: shipluxService,
+};
+---
+<section class="projects" id="projects" aria-labelledby="projects-h" data-projects>
+  <div class="wrap">
+    <div class="projects__head">
+      <h2 id="projects-h">{t.projects.heading}</h2>
+      <div class="tabs" role="tablist" aria-label={t.projects.tabsLabel}>
+        {groups.map((id, i) => (
+          <button type="button" class="tab" role="tab" id={`tab-${id}`} aria-controls={id} aria-selected={i === 0 ? 'true' : 'false'}>
+            {t.projects.tabs[id]}
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+  <script is:inline>
+    /* Runs before the groups are parsed, so the right one and its tab are there from the first paint. */
+    (function () {
+      var root = document.currentScript.parentNode;
+      var hash = location.hash.slice(1);
+      var open = /^(work|earlier|own)$/.test(hash) ? hash : 'work';
+      root.setAttribute('data-tab', open);
+      root.querySelectorAll('[role="tab"]').forEach(function (tab) {
+        var on = tab.getAttribute('aria-controls') === open;
+        tab.setAttribute('aria-selected', on ? 'true' : 'false');
+        tab.tabIndex = on ? 0 : -1;
+      });
+    })();
+  </script>
+
+  <div class="panel" id="work" data-panel>
+    <div class="wrap">
+      <div class="section__head">
+        <h3 class="group-title" id="how">{t.how.heading}</h3>
+        <div class="prose">{t.how.body.map((p) => <p>{p}</p>)}</div>
+      </div>
+      <div class="plates">
+        {works.map((w, i) => <Plate work={w} locale={locale} eager={i === 0} />)}
+      </div>
+    </div>
+    <div class="section section--tint underneath">
+      <div class="wrap split">
+        <h3 class="group-title">{t.underneath.heading}</h3>
+        <div class="prose">
+          {t.underneath.blocks.map((b) => (
+            <>
+              <h4>{b.heading}</h4>
+              <p><Inline text={b.body} /></p>
+            </>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="earlier" data-panel>
+    <div class="wrap">
+      <div class="split">
+        <h3 class="group-title">{t.earlier.heading}</h3>
+        <div class="prose">{t.earlier.body.map((p) => <p>{p}</p>)}</div>
+      </div>
+      <ul class="prints">
+        {t.earlier.prints.map((print) => (
+          <li class="print">
+            <h4 class="print__title">{print.title}</h4>
+            <Tags tags={print.tags} locale={locale} />
+            <p class="print__note">{print.note}</p>
+            <p class="pending">{t.earlier.pending}</p>
+            <Gallery
+              id={print.id}
+              title={print.title}
+              locale={locale}
+              items={print.items.map((item) => ({ src: screens[item.id], alt: item.alt, caption: item.caption }))}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel" id="own" data-panel>
+    <OwnProjects locale={locale} />
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-projects]');
+  if (root) {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const idOf = (tab: HTMLButtonElement) => tab.getAttribute('aria-controls')!;
+
+    // A link to a group also focuses its panel. The ring around something that big is only useful to
+    // whoever gets there with the Tab key, so it is off for every other way in.
+    let tabbing = false;
+    window.addEventListener('keydown', (event) => { tabbing = event.key === 'Tab'; }, true);
+    window.addEventListener('pointerdown', () => { tabbing = false; }, true);
+
+    // The panel roles only make sense once the tabs work, so they are not in the markup.
+    for (const tab of tabs) {
+      const panel = document.getElementById(idOf(tab))!;
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      panel.tabIndex = 0;
+      panel.dataset.ring = 'off';
+      panel.addEventListener('focus', () => { panel.dataset.ring = tabbing ? 'on' : 'off'; });
+    }
+
+    const show = (id: string) => {
+      const hadFocus = root.contains(document.activeElement);
+      // An enlarged screen left open in a hidden group would keep the whole page locked.
+      if (root.dataset.tab !== id) root.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
+      root.dataset.tab = id;
+      for (const tab of tabs) {
+        const on = idOf(tab) === id;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        // Never leave the focus on a closed tab or inside the group that just went away.
+        if (on && hadFocus) tab.focus({ preventScroll: true });
+      }
+    };
+    // The address keeps the open tab, so a reload or the way back from a case lands on it.
+    const choose = (tab: HTMLButtonElement) => {
+      show(idOf(tab));
+      history.replaceState(history.state, '', `#${idOf(tab)}`);
+    };
+    for (const tab of tabs) tab.addEventListener('click', () => choose(tab));
+    root.querySelector('[role="tablist"]')!.addEventListener('keydown', (event) => {
+      const { key, metaKey, altKey, ctrlKey, shiftKey } = event as KeyboardEvent;
+      // With a modifier the key belongs to the browser: Alt + Left is "back".
+      if (metaKey || altKey || ctrlKey || shiftKey) return;
+      const at = tabs.indexOf(document.activeElement as HTMLButtonElement);
+      const to = {
+        ArrowRight: (at + 1) % tabs.length,
+        ArrowLeft: (at - 1 + tabs.length) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+      }[key];
+      if (at < 0 || to === undefined) return;
+      event.preventDefault();
+      choose(tabs[to]);
+    });
+
+    window.addEventListener('hashchange', () => {
+      const id = location.hash.slice(1) || 'work';
+      const tab = tabs.find((el) => idOf(el) === id);
+      if (!tab || root.dataset.tab === id) return;
+      show(id);
+      // The browser could not scroll to a hidden group: do it now that it shows, and move the focus along.
+      if (location.hash) {
+        document.getElementById(id)!.scrollIntoView();
+        tab.focus({ preventScroll: true });
+      }
+    });
+  }
+</script>

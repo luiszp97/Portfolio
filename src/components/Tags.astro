@@ -1,0 +1,11 @@
+---
+// What kind of thing a project is, as plain text. Informative only: nothing here is a link or a filter.
+import type { Locale } from '../data/works';
+import { tagNames, type Tag } from '../data/tags';
+import { ui } from '../data/site';
+interface Props { tags: Tag[]; locale: Locale }
+const { tags, locale } = Astro.props;
+---
+<ul class="tags" role="list" aria-label={ui[locale].labelFields.type}>
+  {tags.map((tag) => <li>{tagNames[tag][locale]}</li>)}
+</ul>

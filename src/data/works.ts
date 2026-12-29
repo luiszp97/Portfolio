@@ -2,6 +2,7 @@
 // Rule: no "in production" claims, no customer names, nothing invented.
 // `media.<locale>.poster` / `.mp4` / `.webm` point at files in /public.
 
+import type { Tag } from './tags';
 import { eSignatureCase } from './cases/e-signature';
 import { proposalBuilderCase } from './cases/proposal-builder';
 import { emailBuilderCase } from './cases/email-builder';
@@ -48,6 +49,8 @@ export interface Work {
   ratio?: string;
   loops?: Loop[];
   title: L<string>;
+  /** What kind of thing it is; shown as plain text, never a filter. */
+  tags: Tag[];
   /** Full stack line (case page). */
   medium: L<string>;
   /** Short stack line (project plate on the home page). */
@@ -77,6 +80,7 @@ export const works: Work[] = [
       },
     },
     title: { en: 'E-signature module', es: 'Módulo de firma electrónica' },
+    tags: ['editor', 'signing'],
     medium: {
       en: 'Next.js 15, React 19, TypeScript, MUI, Redux Toolkit, TanStack Query, react-pdf',
       es: 'Next.js 15, React 19, TypeScript, MUI, Redux Toolkit, TanStack Query, react-pdf',
@@ -114,6 +118,7 @@ export const works: Work[] = [
       },
     },
     title: { en: 'Proposal builder', es: 'Constructor de propuestas' },
+    tags: ['builder', 'ai'],
     medium: {
       en: 'React 18, Vite, TypeScript, Zustand, Editor.js, reveal.js, jsPDF; NestJS and Puppeteer in the API',
       es: 'React 18, Vite, TypeScript, Zustand, Editor.js, reveal.js, jsPDF; NestJS y Puppeteer en la API',
@@ -151,6 +156,7 @@ export const works: Work[] = [
       },
     },
     title: { en: 'AI landing editor', es: 'Editor de landings con IA' },
+    tags: ['builder', 'ai'],
     medium: {
       en: 'React 18, TypeScript, Zustand, Socket.IO, DOMPurify',
       es: 'React 18, TypeScript, Zustand, Socket.IO, DOMPurify',
@@ -188,6 +194,7 @@ export const works: Work[] = [
       },
     },
     title: { en: 'AI email builder', es: 'Constructor de emails con IA' },
+    tags: ['builder', 'ai'],
     medium: {
       en: 'React 18, TypeScript, Shadow DOM, DOMPurify, Socket.IO; NestJS, MongoDB (Typegoose) and sharp in the API',
       es: 'React 18, TypeScript, Shadow DOM, DOMPurify, Socket.IO; NestJS, MongoDB (Typegoose) y sharp en la API',
@@ -272,6 +279,7 @@ export const works: Work[] = [
       },
     ],
     title: { en: 'Crazy Imagine website', es: 'Sitio web de Crazy Imagine' },
+    tags: ['website'],
     medium: {
       en: 'Astro 4, Tailwind CSS, Strapi 4, Swiper, Node',
       es: 'Astro 4, Tailwind CSS, Strapi 4, Swiper, Node',

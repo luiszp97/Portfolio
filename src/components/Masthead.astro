@@ -33,3 +33,13 @@ const home = pathFor(locale);
     </ul>
   </nav>
 </header>
+
+<script>
+  // Switching language keeps the open tab or section: the hashes are the same in both.
+  const lang = document.querySelector<HTMLAnchorElement>('.masthead .lang');
+  for (const type of ['click', 'auxclick', 'contextmenu']) {
+    lang?.addEventListener(type, () => {
+      lang.hash = location.hash;
+    });
+  }
+</script>
