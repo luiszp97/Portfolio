@@ -1,5 +1,6 @@
 // Long-form case for the proposal builder. Facts come from git history and blame on the
-// builders' repository (measured on the integration branch, not the working tree).
+// builders' repository (measured on the integration branch, not the working tree). The API row
+// comes from his commits merged on the API's develop branch.
 // Not claimed anywhere: that the module is live for customers (unknown).
 import type { L, Section } from '../works';
 
@@ -14,7 +15,7 @@ export const proposalBuilderCase: L<Section[]> = {
     {
       heading: 'What I built',
       paragraphs: [
-        'I wrote the builder’s front end: the block editor, the priced products table, drafts with undo, the public preview, the PDF and slide exports and a single-block editor that runs inside an iframe. I started it on 29 June 2026 and kept building on it through December.',
+        'I wrote the builder’s front end: the block editor, the priced products table, drafts with undo, the public preview, the PDF and slide exports and a single-block editor that runs inside an iframe. I started it on 29 June 2026 and kept building on it through December. I also worked in the NestJS API behind it, on the PDF the server generates and on the languages of the AI blocks.',
       ],
       scope: [
         {
@@ -36,6 +37,10 @@ export const proposalBuilderCase: L<Section[]> = {
         {
           area: 'Preview and export',
           did: 'The public preview with accept and reject, a reveal.js slide presentation and a PDF export that gives each slide its own page.',
+        },
+        {
+          area: 'API: PDF and languages',
+          did: 'In the PDF the server generates with Puppeteer: print styles, page margins and a choice of sheet size (A4, legal or oficio; the size choice is merged on the development branch). In the blocks generated with AI: their fixed texts in the language chosen for the content.',
         },
         {
           area: 'Embed',
@@ -123,7 +128,7 @@ export const proposalBuilderCase: L<Section[]> = {
     {
       heading: 'Qué construí',
       paragraphs: [
-        'Escribí el front end del constructor: el editor de bloques, la tabla de productos con precios, los borradores con deshacer, la vista previa pública, las exportaciones a PDF y a presentación y un editor de un solo bloque que corre dentro de un iframe. Lo empecé el 29 de junio de 2026 y seguí construyendo sobre él hasta diciembre.',
+        'Escribí el front end del constructor: el editor de bloques, la tabla de productos con precios, los borradores con deshacer, la vista previa pública, las exportaciones a PDF y a presentación y un editor de un solo bloque que corre dentro de un iframe. Lo empecé el 29 de junio de 2026 y seguí construyendo sobre él hasta diciembre. También trabajé en la API en NestJS que hay detrás, en el PDF que genera el servidor y en los idiomas de los bloques con IA.',
       ],
       scope: [
         {
@@ -145,6 +150,10 @@ export const proposalBuilderCase: L<Section[]> = {
         {
           area: 'Vista previa y exportación',
           did: 'La vista previa pública con aceptar y rechazar, una presentación con reveal.js y una exportación a PDF que da su propia página a cada diapositiva.',
+        },
+        {
+          area: 'API: PDF e idiomas',
+          did: 'En el PDF que el servidor genera con Puppeteer: estilos de impresión, márgenes de página y tamaño de hoja a elegir (A4, legal u oficio; la elección de tamaño está integrada en la rama de desarrollo). En los bloques generados con IA: sus textos fijos en el idioma elegido para el contenido.',
         },
         {
           area: 'Embed',
